@@ -31,6 +31,7 @@ export class PlanningController {
           startDate: true,
           endDate: true,
           status: true,
+          guidesNeeded: true,
           guides: { select: { id: true } },
         },
       }),
@@ -53,6 +54,17 @@ export class PlanningController {
     const application = await this.prisma.application.findFirst({ where: candidateWhere(tripId, guideId) });
     if (!application) {
       throw new BadRequestException('Deze begeleider heeft zich niet kandidaat gesteld voor deze reis');
+    }
+    const current = await this.prisma.trip.findUnique({
+      where: { id: tripId },
+      select: { guidesNeeded: true, guides: { select: { id: true } } },
+    });
+    if (!current) throw new NotFoundException(`Reis ${tripId} bestaat niet`);
+    const already = current.guides.some((g) => g.id === guideId);
+    if (!already && current.guides.length >= current.guidesNeeded) {
+      throw new BadRequestException(
+        `Deze reis heeft al genoeg begeleiders (${current.guides.length}/${current.guidesNeeded})`,
+      );
     }
     const [trip] = await this.prisma.$transaction([
       this.prisma.trip.update({

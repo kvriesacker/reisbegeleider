@@ -33,8 +33,16 @@ describe('PlanningController', () => {
     });
   });
 
+  it('refuses when the trip already has enough guides', async () => {
+    application.findFirst.mockResolvedValue({ id: 9 });
+    trip.findUnique.mockResolvedValue({ guidesNeeded: 1, guides: [{ id: 5 }] });
+    await expect(controller.assign(1, 2)).rejects.toBeInstanceOf(BadRequestException);
+    expect(trip.update).not.toHaveBeenCalled();
+  });
+
   it('selects a candidate and approves the application', async () => {
     application.findFirst.mockResolvedValue({ id: 9 });
+    trip.findUnique.mockResolvedValue({ guidesNeeded: 2, guides: [{ id: 5 }] });
     trip.update.mockResolvedValue({ id: 1, guides: [{ id: 2 }] });
     application.update.mockResolvedValue({ id: 9 });
     await expect(controller.assign(1, 2)).resolves.toEqual({

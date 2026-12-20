@@ -18,6 +18,10 @@ export class ApiService {
     return this.http.patch<Application>(`/api/applications/${id}`, { status });
   }
 
+  setGuidesNeeded(tripId: number, guidesNeeded: number) {
+    return this.http.patch<{ id: number; guidesNeeded: number }>(`/api/trips/${tripId}`, { guidesNeeded });
+  }
+
   /** Select (true) or unselect (false) a guide for a trip. Selecting requires an open application. */
   setAssignment(tripId: number, guideId: number, assigned: boolean) {
     const url = `/api/trips/${tripId}/guides/${guideId}`;

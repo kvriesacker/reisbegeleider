@@ -29,11 +29,11 @@ const trips = [
   { id: 103, name: 'Fjorden per kajak', destination: 'Noorwegen', startDate: '2027-06-05', endDate: '2027-06-13', participants: 7, capacity: 12, guides: [], status: 'Begeleider gezocht', type: 'Avontuur' },
   { id: 104, name: 'Saboteurweekend', destination: 'Ardennen', startDate: '2027-05-21', endDate: '2027-05-23', participants: 10, capacity: 10, guides: [6], status: 'Volzet', type: 'Privé' },
   { id: 105, name: 'Andes trekking', destination: 'Peru', startDate: '2027-07-02', endDate: '2027-07-18', participants: 11, capacity: 14, guides: [5], status: 'Bevestigd', type: 'Avontuur' },
-  { id: 106, name: 'Alpen op de fiets', destination: 'Oostenrijk', startDate: '2027-06-21', endDate: '2027-06-28', participants: 9, capacity: 16, guides: [2], status: 'Optie', type: 'Groepsreis' },
+  { id: 106, name: 'Alpen op de fiets', destination: 'Oostenrijk', startDate: '2027-06-21', endDate: '2027-06-28', participants: 9, capacity: 16, guides: [2], guidesNeeded: 2, status: 'Optie', type: 'Groepsreis' },
   { id: 107, name: 'Griekse eilanden', destination: 'Griekenland', startDate: '2027-05-08', endDate: '2027-05-16', participants: 15, capacity: 16, guides: [7], status: 'Bevestigd', type: 'Groepsreis' },
   { id: 108, name: 'Highlands hike', destination: 'Schotland', startDate: '2027-08-14', endDate: '2027-08-21', participants: 4, capacity: 12, guides: [], status: 'Begeleider gezocht', type: 'Groepsreis' },
   { id: 109, name: 'Jordanië & Petra', destination: 'Jordanië', startDate: '2027-10-09', endDate: '2027-10-17', participants: 6, capacity: 14, guides: [], status: 'Optie', type: 'Groepsreis' },
-  { id: 110, name: 'Kroatië per raft', destination: 'Kroatië', startDate: '2027-07-24', endDate: '2027-07-31', participants: 13, capacity: 14, guides: [6, 4], status: 'Bevestigd', type: 'Avontuur' },
+  { id: 110, name: 'Kroatië per raft', destination: 'Kroatië', startDate: '2027-07-24', endDate: '2027-07-31', participants: 13, capacity: 14, guides: [6, 4], guidesNeeded: 2, status: 'Bevestigd', type: 'Avontuur' },
 ];
 
 const applications = [

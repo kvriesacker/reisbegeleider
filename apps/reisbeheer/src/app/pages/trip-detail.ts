@@ -28,7 +28,18 @@ import { badgeClass, daysUntil, formatDate, percent } from '@reisbegeleider/shar
       <div class="card">
         <div class="ch">
           <h2>Begeleiders voor deze reis</h2>
-          <span class="muted">{{ t.guides.length }} gekozen · {{ candidates().length }} kandidaten</span>
+          <div class="tools">
+            <span class="pl-need-n" [class.ok]="full()">{{ t.guides.length }}/{{ t.guidesNeeded }} gekozen</span>
+            <span class="muted">{{ candidates().length }} kandidaten</span>
+            <div class="td-step" role="group" aria-label="Aantal begeleiders nodig">
+              <span class="muted">Nodig:</span>
+              <button class="btn g sm" aria-label="Eén begeleider minder nodig" [disabled]="saving() || t.guidesNeeded <= Math.max(1, t.guides.length)"
+                (click)="setNeeded(t.id, t.guidesNeeded - 1)">−</button>
+              <b aria-live="polite">{{ t.guidesNeeded }}</b>
+              <button class="btn g sm" aria-label="Eén begeleider meer nodig" [disabled]="saving() || t.guidesNeeded >= 20"
+                (click)="setNeeded(t.id, t.guidesNeeded + 1)">+</button>
+            </div>
+          </div>
         </div>
         <div class="td-list">
           @for (r of rows(); track r.guide.id) {
@@ -56,7 +67,8 @@ import { badgeClass, daysUntil, formatDate, percent } from '@reisbegeleider/shar
                   <button class="pl-btn on" aria-pressed="true" [disabled]="busy() === r.guide.id"
                     [attr.aria-label]="r.guide.name + ' gekozen. Klik om te verwijderen.'" (click)="toggle(t.id, r.guide, false)">✓ Gekozen</button>
                 } @else if (!r.rejected) {
-                  <button class="pl-btn" aria-pressed="false" [disabled]="busy() === r.guide.id"
+                  <button class="pl-btn" aria-pressed="false" [disabled]="full() || busy() === r.guide.id"
+                    [title]="full() ? 'Deze reis heeft al genoeg begeleiders' : ''"
                     [attr.aria-label]="'Kies ' + r.guide.name + ' voor deze reis'" (click)="toggle(t.id, r.guide, true)">Kiezen</button>
                 } @else {
                   <span class="pl-off">Afgewezen</span>
@@ -86,6 +98,25 @@ export class TripDetailPage {
   protected readonly pct = percent;
   protected readonly busy = signal<number | null>(null);
   protected readonly toast = signal('');
+  protected readonly saving = signal(false);
+
+  protected readonly full = computed(
+    () => this.res.hasValue() && this.res.value().guides.length >= this.res.value().guidesNeeded,
+  );
+
+  protected setNeeded(tripId: number, n: number) {
+    this.saving.set(true);
+    this.api.setGuidesNeeded(tripId, n).subscribe({
+      next: (r) => {
+        this.res.update((t) => t && { ...t, guidesNeeded: r.guidesNeeded });
+        this.saving.set(false);
+      },
+      error: (e) => {
+        this.flash(e?.error?.message ?? 'Opslaan mislukt, probeer opnieuw');
+        this.saving.set(false);
+      },
+    });
+  }
 
   protected readonly candidates = computed(() =>
     (this.res.hasValue() ? this.res.value().applications : []).filter((a) => a.status !== 'Afgewezen'),

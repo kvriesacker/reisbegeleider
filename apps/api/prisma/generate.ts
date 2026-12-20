@@ -29,6 +29,7 @@ export interface GenTrip {
   endDate: Date;
   participants: number;
   capacity: number;
+  guidesNeeded: number;
   status: string;
 }
 
@@ -172,6 +173,7 @@ export function generateDemoData(opts: { guideIds: number[]; tripIds: number[]; 
         endDate: new Date(fmt(addDays(start, days))),
         participants,
         capacity,
+        guidesNeeded: type === 'Privé' || capacity < 14 ? 1 : 2,
         status: 'Optie',
       };
     })
@@ -186,7 +188,8 @@ export function generateDemoData(opts: { guideIds: number[]; tripIds: number[]; 
   for (const trip of trips) {
     const applicants = r.some(pool, 0, 7);
     const past = trip.endDate < opts.today;
-    const wanted = trip.type === 'Privé' || trip.capacity < 14 ? 1 : r.int(1, 2);
+    // Some trips end up only partly staffed, like in real planning.
+    const wanted = trip.guidesNeeded === 1 || r.next() < 0.7 ? trip.guidesNeeded : 1;
     const staffed = past || r.next() < 0.6;
     let selected = 0;
     for (const g of applicants) {

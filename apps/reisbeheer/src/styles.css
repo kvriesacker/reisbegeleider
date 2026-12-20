@@ -123,6 +123,7 @@ tbody tr:hover{background:var(--hov)}
 .pl tbody th,.pl tbody td{height:60px;max-height:60px}
 .pl-trip{padding:6px 10px;font-weight:400;color:var(--ink);overflow:hidden}
 .pl-tname{display:flex;align-items:center;gap:6px}.pl-tname b{flex:1;min-width:0}
+.pl-need-n{flex:none;font-size:11px;font-weight:600;padding:1px 6px;border-radius:6px;background:var(--badb);color:var(--bad)}.pl-need-n.ok{background:var(--okb);color:var(--ok)}
 .pl-filter{flex:none;width:30px;height:26px;border:0;border-radius:6px;background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer}
 .pl-filter svg{width:14px;height:14px}.pl-filter:hover{background:var(--pri2);color:var(--pri)}
 .pl-filter.on{background:var(--pri);color:#fff}
@@ -134,6 +135,7 @@ tbody tr:hover{background:var(--hov)}
 .pl-trip .bdg{font-size:11px;padding:1px 8px;flex:none}
 .pl-trip.pl-need{border-left:3px solid var(--bad)}
 .pl tbody tr.pl-has>*{background:var(--okb)}
+.pl tbody tr.pl-part>*{background:var(--warnb)}
 .pl tbody tr:hover>*{background:var(--hov)}
 .pl tbody tr.pl-has:hover>*{background:color-mix(in srgb,var(--okb),var(--ok) 14%)}
 .pl tbody tr>.pl-sp{background:none}
@@ -162,3 +164,4 @@ tbody tr:hover{background:var(--hov)}
 .td-chip.td-clash{background:var(--warnb);border-color:var(--warn);color:#c88a00}
 .td-act{text-align:right}
 @media(max-width:900px){.td-row{grid-template-columns:minmax(0,1fr);gap:8px}.td-act{text-align:left}.td-act .pl-btn{width:auto;min-width:130px}}
+.td-step{display:inline-flex;align-items:center;gap:6px}.td-step .btn{min-width:34px;justify-content:center;font-size:18px;line-height:1}

@@ -43,6 +43,8 @@ model Trip {
   endDate      DateTime      @db.Date
   participants Int           @default(0)
   capacity     Int
+  /// Number of guides the trip needs. Selecting more is refused.
+  guidesNeeded Int           @default(1)
   /// Bevestigd | Optie | Volzet | Begeleider gezocht
   status       String        @default("Optie")
   guides       Guide[]       @relation("TripGuides")
