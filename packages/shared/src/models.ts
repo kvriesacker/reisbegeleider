@@ -44,8 +44,14 @@ export interface Application {
   trip: { id: number; name: string; startDate: string };
 }
 
-export interface TripDetail extends Trip {
-  applications: (Omit<Application, 'trip'>)[];
+/** A guide with the trips they're already selected for. */
+export interface GuideWithTrips extends GuideSummary {
+  trips: { id: number; name: string; startDate: string; endDate: string }[];
+}
+
+export interface TripDetail extends Omit<Trip, 'guides'> {
+  guides: GuideWithTrips[];
+  applications: (Omit<Application, 'trip' | 'guide'> & { guide: GuideWithTrips })[];
 }
 
 export interface GuideDetail extends Guide {
