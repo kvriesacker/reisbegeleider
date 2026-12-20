@@ -124,3 +124,24 @@ main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 .palm button:hover{background:var(--bg)}.palm button[aria-checked=true]{background:var(--bg);font-weight:600}
 .palm button[aria-checked=true]::after{content:"✓";margin-left:auto}
 .sws{display:flex;flex:none}.sws i{width:18px;height:18px;border-radius:50%;border:2px solid var(--card);margin-left:-6px}.sws i:first-child{margin-left:0}
+
+/* world map (Reiservaring → Landen) */
+.vw{display:inline-flex;background:var(--bg);border-radius:30px;padding:4px;gap:2px}
+.vw button{border:0;background:none;padding:8px 16px;border-radius:30px;cursor:pointer;font-weight:600;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.vw button svg{width:16px}.vw button.on{background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.12);color:var(--sky)}
+.mapbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.mstat{display:flex;gap:22px;flex-wrap:wrap}.mstat b{font-family:Outfit;font-size:28px;line-height:1;display:block;color:var(--sky)}.mstat span{font-size:13px;color:var(--mute)}
+.mapw{position:relative;border-radius:14px;overflow:hidden;background:light-dark(#dcecf7,#0c1a2e);touch-action:none;cursor:grab;user-select:none}
+.mapw.drag{cursor:grabbing}
+.mapw svg{display:block;width:100%;height:auto}
+.mapw path{fill:light-dark(#f7f9fc,#2a3754);stroke:light-dark(#b9c7d8,#0c1a2e);stroke-width:.5;vector-effect:non-scaling-stroke;transition:fill .15s;cursor:pointer}
+.mapw path:hover{fill:var(--orb);stroke:var(--or)}
+.mapw path.sel{fill:var(--sky)}.mapw path.sel:hover{fill:var(--or)}
+.mtip{position:absolute;pointer-events:none;background:var(--night);color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;translate:-50% -130%;z-index:2}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:4px}
+.zoom button{width:40px;height:40px;border-radius:10px;border:0;background:var(--card);box-shadow:var(--sh);cursor:pointer;font-size:18px;font-weight:700}
+.mhint{font-size:13px;color:var(--mute);margin:10px 0 0}
+.selc{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.selc button{border:0;background:var(--skyb);color:var(--sky);border-radius:20px;padding:6px 12px;font-weight:600;cursor:pointer;min-height:36px}
+.selc button::after{content:" ×";opacity:.7}
+.grp{margin:18px 0 8px;font-size:14px;color:var(--mute)}
