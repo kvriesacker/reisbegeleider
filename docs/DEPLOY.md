@@ -18,6 +18,9 @@ Claude heeft geen toegang tot deze accounts en heeft dat ook niet nodig: secrets
 
 ## 3. Database vullen (optioneel, voor een gevuld dashboard)
 
+Deze workflow verschijnt pas onder **Actions** zodra hij op `main` staat, dus na het mergen van de setup-PR.
+Zet eerst het secret uit stap 2, dan slaagt de migratie die bij de merge meteen draait.
+
 Repo → **Actions → Seed demo data → Run workflow**, typ `wis-en-vul`. Dit maakt de tabellen aan en laadt de fictieve demodata.
 (Zonder deze stap maakt de eerste push naar `main` de tabellen leeg aan.)
 
