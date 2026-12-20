@@ -9,23 +9,28 @@ datasource db {
 }
 
 model Guide {
-  id           Int           @id @default(autoincrement())
-  name         String
-  email        String        @unique
-  phone        String?
-  address      String?
-  languages    String[]
-  countries    String[]
-  skills       String[]
+  id             Int           @id @default(autoincrement())
+  name           String
+  email          String        @unique
+  phone          String?
+  address        String?
+  birthDate      DateTime?     @db.Date
+  /// Kledingmaat: XS | S | M | L | XL | XXL
+  shirtSize      String?
+  emergencyName  String?
+  emergencyPhone String?
+  languages      String[]
+  countries      String[]
+  skills         String[]
   /// Actief | Nieuw | Inactief | Documenten ontbreken
-  status       String        @default("Nieuw")
-  rating       Float?
-  tripsLed     Int           @default(0)
-  docsComplete Int           @default(0)
-  trips        Trip[]        @relation("TripGuides")
-  applications Application[]
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  status         String        @default("Nieuw")
+  rating         Float?
+  tripsLed       Int           @default(0)
+  docsComplete   Int           @default(0)
+  trips          Trip[]        @relation("TripGuides")
+  applications   Application[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 }
 
 model Trip {
