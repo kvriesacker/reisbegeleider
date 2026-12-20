@@ -54,6 +54,9 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
+    concurrency:
+      group: migrate-production
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -65,3 +68,7 @@ jobs:
         run: npm run db:deploy
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          # Neon's pooled (-pooler) URL runs through PgBouncer, where Prisma's session-level
+          # advisory lock can hang or stay held by a reused server connection (P1002).
+          # Only one migrate job runs at a time (concurrency group below), so the lock isn't needed.
+          PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK: '1'
