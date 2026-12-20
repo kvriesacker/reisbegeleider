@@ -48,4 +48,22 @@ describe('API (e2e)', () => {
     await request(app.getHttpServer()).post('/api/applications').send({ guideId: 5, tripId: 108 }).expect(201);
     await request(app.getHttpServer()).post('/api/applications').send({ guideId: 5, tripId: 108 }).expect(400);
   });
+
+  it('GET /api/planning returns trips, guides and applications', async () => {
+    const res = await request(app.getHttpServer()).get('/api/planning').expect(200);
+    expect(res.body.trips[0]).toHaveProperty('guideIds');
+    expect(res.body.guides.length).toBeGreaterThan(0);
+    expect(res.body.applications.length).toBeGreaterThan(0);
+  });
+
+  it('PUT /api/trips/:tripId/guides/:guideId only selects candidates', async () => {
+    // Guide 4 applied for trip 103 (Fjorden per kajak), guide 1 did not.
+    await request(app.getHttpServer()).put('/api/trips/103/guides/1').expect(400);
+    const res = await request(app.getHttpServer()).put('/api/trips/103/guides/4').expect(200);
+    expect(res.body.guideIds).toContain(4);
+    expect(res.body.application.status).toBe('Goedgekeurd');
+    const del = await request(app.getHttpServer()).delete('/api/trips/103/guides/4').expect(200);
+    expect(del.body.guideIds).not.toContain(4);
+    expect(del.body.application.status).toBe('In behandeling');
+  });
 });

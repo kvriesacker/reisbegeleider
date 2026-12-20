@@ -7,8 +7,9 @@ export const routes: Routes = [
   { path: 'begeleiders', title: 'Begeleiders', loadComponent: () => import('./pages/guides').then((m) => m.GuidesPage) },
   { path: 'begeleiders/:id', title: 'Begeleider', loadComponent: () => import('./pages/guide-detail').then((m) => m.GuideDetailPage) },
   { path: 'aanmeldingen', title: 'Aanmeldingen', loadComponent: () => import('./pages/applications').then((m) => m.ApplicationsPage) },
+  { path: 'planning', title: 'Planning', loadComponent: () => import('./pages/planning').then((m) => m.PlanningPage) },
   // Pages from the mockup that aren't built on real data yet.
-  ...['planning', 'documenten', 'feedback', 'berichten', 'instellingen'].map((path) => ({
+  ...['documenten', 'feedback', 'berichten', 'instellingen'].map((path) => ({
     path,
     title: path[0].toUpperCase() + path.slice(1),
     data: { name: path[0].toUpperCase() + path.slice(1) },

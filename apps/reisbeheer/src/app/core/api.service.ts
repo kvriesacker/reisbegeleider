@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Application, ApplicationStatus } from '@reisbegeleider/shared';
+import { Application, ApplicationStatus, AssignmentResult } from '@reisbegeleider/shared';
 
 /**
  * All API calls use a relative `/api` path:
@@ -16,5 +16,11 @@ export class ApiService {
 
   setApplicationStatus(id: number, status: ApplicationStatus) {
     return this.http.patch<Application>(`/api/applications/${id}`, { status });
+  }
+
+  /** Select (true) or unselect (false) a guide for a trip. Selecting requires an open application. */
+  setAssignment(tripId: number, guideId: number, assigned: boolean) {
+    const url = `/api/trips/${tripId}/guides/${guideId}`;
+    return assigned ? this.http.put<AssignmentResult>(url, {}) : this.http.delete<AssignmentResult>(url);
   }
 }
