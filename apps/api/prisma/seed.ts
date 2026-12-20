@@ -48,6 +48,15 @@ async function main() {
   await prisma.guide.deleteMany();
 
   await prisma.guide.createMany({ data: guides });
+  await prisma.guide.update({
+    where: { id: 1 },
+    data: {
+      birthDate: new Date('1991-05-14'),
+      shirtSize: 'M',
+      emergencyName: 'Contact Voorbeeld',
+      emergencyPhone: '+32 400 00 99 99',
+    },
+  });
   for (const { guides: g, startDate, endDate, ...t } of trips) {
     await prisma.trip.create({
       data: {

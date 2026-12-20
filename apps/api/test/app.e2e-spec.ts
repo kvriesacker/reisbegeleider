@@ -34,4 +34,18 @@ describe('API (e2e)', () => {
   it('GET /api/guides/:id returns 404 for unknown id', () => {
     return request(app.getHttpServer()).get('/api/guides/999999').expect(404);
   });
+
+  it('PATCH /api/guides/:id updates the profile', async () => {
+    const res = await request(app.getHttpServer())
+      .patch('/api/guides/1')
+      .send({ shirtSize: 'L', status: 'Inactief' })
+      .expect(200);
+    expect(res.body.shirtSize).toBe('L');
+    expect(res.body.status).toBe('Actief'); // not editable
+  });
+
+  it('POST /api/applications refuses a duplicate sign-up', async () => {
+    await request(app.getHttpServer()).post('/api/applications').send({ guideId: 5, tripId: 108 }).expect(201);
+    await request(app.getHttpServer()).post('/api/applications').send({ guideId: 5, tripId: 108 }).expect(400);
+  });
 });

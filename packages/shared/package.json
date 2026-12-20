@@ -1,0 +1,19 @@
+{
+  "name": "@reisbegeleider/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Types and helpers shared by the reisbeheer and reisbegeleider web apps (TypeScript source, compiled by each app).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "@angular/core": "^22.3.0"
+  }
+}

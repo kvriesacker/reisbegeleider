@@ -30,16 +30,33 @@ Repo → **Actions → Seed demo data → Run workflow**, typ `wis-en-vul`. Dit 
 2. **New → Blueprint**, kies deze repo. Render leest `render.yaml`.
 3. Vul bij `DATABASE_URL` de **pooled** Neon-string in en klik **Apply**.
 4. Controleer dat de service `reisbegeleider-api` heet. De URL wordt dan `https://reisbegeleider-api.onrender.com`.
-   Krijg je een andere URL (naam bezet), pas dan de `destination` in `apps/web/vercel.json` aan.
+   Krijg je een andere URL (naam bezet), pas dan de `destination` in `apps/reisbeheer/vercel.json` en `apps/reisbegeleider/vercel.json` aan.
 5. Test: `https://reisbegeleider-api.onrender.com/api/health` → `{"status":"ok"}`.
 
 Let op: het gratis plan slaapt na ~15 min zonder verkeer; de eerste request daarna duurt ~30–60 s.
 
-## 5. Web: Vercel
+## 5. Websites: twee Vercel-projecten
 
-1. Account op <https://vercel.com>, **Add New → Project**, importeer `reisbegeleider`.
-2. **Root Directory**: `apps/web`. De rest komt uit `apps/web/vercel.json`. Laat "Include files outside the root directory" aan.
-3. **Deploy**. Je krijgt een URL zoals `https://reisbegeleider.vercel.app`: dat is je live site.
+Beide projecten importeren dezelfde GitHub-repo, elk met een andere **Root Directory**. De rest komt uit hun `vercel.json`.
+Laat "Include files outside the root directory" aan (nodig voor `packages/shared` en de root `package-lock.json`).
+
+| Site | Root Directory | Voorbeeld-URL |
+| --- | --- | --- |
+| Reisbeheer (team) | `apps/reisbeheer` | `https://reisbeheer.vercel.app` |
+| Reisbegeleider (begeleiders) | `apps/reisbegeleider` | `https://reisbegeleider.vercel.app` |
+
+1. Account op <https://vercel.com>, **Add New → Project**, importeer de repo, zet de Root Directory, **Deploy**.
+2. Herhaal voor de tweede site.
+3. De projectnaam bepaalt de URL; wijzigen kan in **Settings → General → Project Name** of met een eigen domein (**Settings → Domains**).
+
+### Bestaand project omzetten (eenmalig, na de split in twee sites)
+
+Het eerste Vercel-project wees naar `apps/web`. Die map heet nu `apps/reisbeheer`:
+
+1. Open het bestaande project → **Settings → Build and Deployment → Root Directory** → `apps/reisbeheer` → Save.
+2. Hernoem het project eventueel naar `reisbeheer` (**Settings → General**), zodat de URL klopt.
+3. Maak een **nieuw** project voor `apps/reisbegeleider` (stap 1 hierboven).
+4. **Deployments** → laatste deployment van `main` → **Redeploy**, of push/merge iets naar `main`.
 
 ## Daarna: de continue cyclus
 
