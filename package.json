@@ -1,0 +1,18 @@
+{
+  "name": "reisbegeleider",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "dev:api": "npm run start:dev -w @reisbegeleider/api",
+    "dev:web": "npm run start -w @reisbegeleider/web",
+    "db:generate": "npm run db:generate -w @reisbegeleider/api",
+    "db:migrate": "npm run db:migrate -w @reisbegeleider/api",
+    "db:deploy": "npm run db:deploy -w @reisbegeleider/api",
+    "db:seed": "npm run db:seed -w @reisbegeleider/api",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "lint": "npm run lint --workspaces --if-present",
+    "verify": "npm run db:generate && npm run build && npm run test && npm run lint"
+  }
+}
