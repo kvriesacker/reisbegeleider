@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, input, numberAttribute } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
-import { TripDetail } from '@reisbegeleider/shared';
+import { GuideWithTrips, TripDetail } from '@reisbegeleider/shared';
+import { ApiService } from '../core/api.service';
 import { Avatar } from '../shared/avatar';
 import { Icon } from '../shared/icon';
 import { PageHeader } from '../shared/page-header';
@@ -24,38 +25,115 @@ import { badgeClass, daysUntil, formatDate, percent } from '@reisbegeleider/shar
         <div class="card stat"><div><p>Deelnemers</p><b>{{ t.participants }}/{{ t.capacity }}</b><div class="bar" style="width: 140px"><i [style.width.%]="pct(t.participants, t.capacity)"></i></div></div><span class="ic" style="background: var(--okb); color: var(--ok)"><app-icon name="users" /></span></div>
         <div class="card stat"><div><p>Status</p><b style="font-size: 18px"><span [class]="badge(t.status)">{{ t.status }}</span></b></div><span class="ic" style="background: var(--warnb); color: var(--warn)"><app-icon name="check" /></span></div>
       </div>
-      <div class="grid g11">
-        <div class="card">
-          <h2 style="margin-bottom: 12px">Begeleiding</h2>
-          <div class="list">
-            @for (g of t.guides; track g.id) {
-              <a class="li" [routerLink]="['/begeleiders', g.id]"><app-avatar [id]="g.id" [name]="g.name" /><div><b style="font-size: 14px">{{ g.name }}</b><p>{{ g.phone }}</p></div></a>
-            } @empty {
-              <p class="muted">Nog geen begeleider toegewezen.</p>
-            }
-          </div>
+      <div class="card">
+        <div class="ch">
+          <h2>Begeleiders voor deze reis</h2>
+          <span class="muted">{{ t.guides.length }} gekozen · {{ candidates().length }} kandidaten</span>
         </div>
-        <div class="card">
-          <h2 style="margin-bottom: 12px">Kandidaten ({{ t.applications.length }})</h2>
-          <div class="list">
-            @for (a of t.applications; track a.id) {
-              <div class="li"><app-avatar [id]="a.guide.id" [name]="a.guide.name" /><div style="flex: 1"><b style="font-size: 14px">{{ a.guide.name }}</b><p>{{ a.message }}</p></div><span [class]="badge(a.status)">{{ a.status }}</span></div>
-            } @empty {
-              <p class="muted">Geen aanmeldingen voor deze reis.</p>
-            }
-          </div>
+        <div class="td-list">
+          @for (r of rows(); track r.guide.id) {
+            <div class="td-row" [class.td-on]="r.selected" [class.td-off]="r.rejected">
+              <a class="who" [routerLink]="['/begeleiders', r.guide.id]">
+                <app-avatar [id]="r.guide.id" [name]="r.guide.name" />
+                <span><b>{{ r.guide.name }}</b>@if (r.message) {<small>“{{ r.message }}”</small>} @else if (r.guide.phone) {<small>{{ r.guide.phone }}</small>}</span>
+              </a>
+              <div>
+                @if (r.status) {
+                  <span [class]="badge(r.status)">Aanmelding: {{ r.status }}</span>
+                } @else {
+                  <span class="bdg b-pri">Geen aanmelding</span>
+                }
+              </div>
+              <div class="td-trips">
+                <small class="muted">Al aangeduid voor {{ r.others.length }} {{ r.others.length === 1 ? 'reis' : 'reizen' }}</small>
+                @for (o of r.others; track o.id) {
+                  <a class="td-chip" [class.td-clash]="o.clash" [routerLink]="['/reizen', o.id]"
+                    [title]="o.clash ? 'Overlapt met deze reis' : ''">@if (o.clash) {⚠ }{{ o.name }} · {{ fd(o.startDate) }}</a>
+                }
+              </div>
+              <div class="td-act">
+                @if (r.selected) {
+                  <button class="pl-btn on" aria-pressed="true" [disabled]="busy() === r.guide.id"
+                    [attr.aria-label]="r.guide.name + ' gekozen. Klik om te verwijderen.'" (click)="toggle(t.id, r.guide, false)">✓ Gekozen</button>
+                } @else if (!r.rejected) {
+                  <button class="pl-btn" aria-pressed="false" [disabled]="busy() === r.guide.id"
+                    [attr.aria-label]="'Kies ' + r.guide.name + ' voor deze reis'" (click)="toggle(t.id, r.guide, true)">Kiezen</button>
+                } @else {
+                  <span class="pl-off">Afgewezen</span>
+                }
+              </div>
+            </div>
+          } @empty {
+            <p class="muted">Nog geen kandidaten voor deze reis.</p>
+          }
         </div>
       </div>
+      @if (toast()) {
+        <div class="toast" role="status">{{ toast() }}</div>
+      }
     } @else {
       <div class="card">Laden…</div>
     }
   `,
 })
 export class TripDetailPage {
+  private readonly api = inject(ApiService);
   readonly id = input.required({ transform: numberAttribute });
   protected readonly res = httpResource<TripDetail>(() => `/api/trips/${this.id()}`);
   protected readonly fd = formatDate;
   protected readonly days = (d: string) => daysUntil(d);
   protected readonly badge = badgeClass;
   protected readonly pct = percent;
+  protected readonly busy = signal<number | null>(null);
+  protected readonly toast = signal('');
+
+  protected readonly candidates = computed(() =>
+    (this.res.hasValue() ? this.res.value().applications : []).filter((a) => a.status !== 'Afgewezen'),
+  );
+
+  /** Selected guides first, then candidates, then rejected applications. One row per guide. */
+  protected readonly rows = computed(() => {
+    if (!this.res.hasValue()) return [];
+    const t = this.res.value();
+    const day = (iso: string) => iso.slice(0, 10);
+    const byGuide = new Map<number, { guide: GuideWithTrips; status?: string; message?: string | null }>();
+    for (const g of t.guides) byGuide.set(g.id, { guide: g });
+    // Applications come newest first; keep an open one over a rejected one.
+    for (const a of t.applications) {
+      const cur = byGuide.get(a.guide.id);
+      if (!cur?.status || (cur.status === 'Afgewezen' && a.status !== 'Afgewezen')) {
+        byGuide.set(a.guide.id, { guide: cur?.guide ?? a.guide, status: a.status, message: a.message });
+      }
+    }
+    const selectedIds = new Set(t.guides.map((g) => g.id));
+    return [...byGuide.values()]
+      .map(({ guide, status, message }) => {
+        const selected = selectedIds.has(guide.id);
+        const others = guide.trips
+          .filter((o) => o.id !== t.id)
+          .map((o) => ({ ...o, clash: day(o.startDate) <= day(t.endDate) && day(t.startDate) <= day(o.endDate) }));
+        return { guide, status, message, selected, rejected: !selected && status === 'Afgewezen', others };
+      })
+      .sort((a, b) => Number(b.selected) - Number(a.selected) || Number(a.rejected) - Number(b.rejected) || a.guide.name.localeCompare(b.guide.name));
+  });
+
+  protected toggle(tripId: number, guide: GuideWithTrips, select: boolean) {
+    this.busy.set(guide.id);
+    this.api.setAssignment(tripId, guide.id, select).subscribe({
+      next: () => {
+        this.res.reload();
+        this.flash(select ? `${guide.name} gekozen` : `${guide.name} verwijderd`);
+        this.busy.set(null);
+      },
+      error: (e) => {
+        this.flash(e?.error?.message ?? 'Opslaan mislukt, probeer opnieuw');
+        this.busy.set(null);
+      },
+    });
+  }
+
+  private flash(msg: string) {
+    this.toast.set(msg);
+    setTimeout(() => this.toast.set(''), 2500);
+  }
 }

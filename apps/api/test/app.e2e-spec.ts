@@ -66,4 +66,10 @@ describe('API (e2e)', () => {
     expect(del.body.guideIds).not.toContain(4);
     expect(del.body.application.status).toBe('In behandeling');
   });
+
+  it('GET /api/trips/:id includes the trips each guide is selected for', async () => {
+    const res = await request(app.getHttpServer()).get('/api/trips/110').expect(200);
+    const guide = res.body.guides.find((g: { id: number }) => g.id === 6);
+    expect(guide.trips.map((t: { id: number }) => t.id)).toEqual(expect.arrayContaining([104, 110]));
+  });
 });
