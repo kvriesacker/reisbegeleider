@@ -1,0 +1,25 @@
+# Render Blueprint for the NestJS API. Create it via Render dashboard → New → Blueprint.
+services:
+  - type: web
+    name: reisbegeleider-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    # Builds from the repo root so npm workspaces + the root package-lock.json work.
+    buildCommand: npm ci --include=dev && npm run build -w @reisbegeleider/api
+    startCommand: npm run start:prod -w @reisbegeleider/api
+    healthCheckPath: /api/health
+    # Deploy only after GitHub Actions is green, which includes the
+    # "Migrate production database" job. So the DB is migrated before the new API starts.
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/api/**
+        - package.json
+        - package-lock.json
+        - render.yaml
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # Neon *pooled* connection string, entered once in the Render dashboard

@@ -1,0 +1,62 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Guide {
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  phone        String?
+  address      String?
+  languages    String[]
+  countries    String[]
+  skills       String[]
+  /// Actief | Nieuw | Inactief | Documenten ontbreken
+  status       String        @default("Nieuw")
+  rating       Float?
+  tripsLed     Int           @default(0)
+  docsComplete Int           @default(0)
+  trips        Trip[]        @relation("TripGuides")
+  applications Application[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Trip {
+  id           Int           @id @default(autoincrement())
+  name         String
+  destination  String
+  /// Groepsreis | Avontuur | Privé
+  type         String
+  startDate    DateTime      @db.Date
+  endDate      DateTime      @db.Date
+  participants Int           @default(0)
+  capacity     Int
+  /// Bevestigd | Optie | Volzet | Begeleider gezocht
+  status       String        @default("Optie")
+  guides       Guide[]       @relation("TripGuides")
+  applications Application[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Application {
+  id        Int      @id @default(autoincrement())
+  guide     Guide    @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  guideId   Int
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tripId    Int
+  /// Nieuw | In behandeling | Goedgekeurd | Afgewezen
+  status    String   @default("Nieuw")
+  message   String?
+  createdAt DateTime @default(now())
+
+  @@index([tripId])
+  @@index([guideId])
+}
