@@ -15,6 +15,11 @@ jobs:
     environment: production
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      # Same as the migrate job in ci.yml: the advisory lock hangs on Neon's pooled URL.
+      PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK: '1'
+    concurrency:
+      group: migrate-production
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

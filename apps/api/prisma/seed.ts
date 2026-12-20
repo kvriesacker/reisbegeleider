@@ -1,8 +1,12 @@
-// Fills the database with the fictional demo data from the original dashboard mockup.
+// Fills the database with fictional demo data: the hand-written records from the original dashboard
+// mockup, plus generated guides and trips up to 250 of each (see generate.ts).
 // Wipes Guide/Trip/Application first, so only run it against a dev or demo database.
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
+import { generateDemoData } from './generate.js';
+
+const TOTAL = 250;
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -71,13 +75,33 @@ async function main() {
     data: applications.map((a) => ({ ...a, createdAt: new Date(a.createdAt) })),
   });
 
+  // Generated data. Its applications only touch generated trips, so the hand-written cases stay as they are.
+  const extra = generateDemoData({
+    guideIds: Array.from({ length: TOTAL - guides.length }, (_, i) => 1 + guides.length + i),
+    tripIds: Array.from({ length: TOTAL - trips.length }, (_, i) => 111 + i),
+    today: new Date(new Date().toISOString().slice(0, 10)),
+  });
+  await prisma.guide.createMany({ data: extra.guides });
+  await prisma.trip.createMany({ data: extra.trips });
+  await prisma.application.createMany({ data: extra.applications });
+  // Implicit many-to-many table: A = Guide id, B = Trip id (models sorted by name).
+  for (let i = 0; i < extra.assignments.length; i += 500) {
+    const chunk = extra.assignments.slice(i, i + 500);
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO "_TripGuides" ("A", "B") VALUES ${chunk.map((a) => `(${Number(a.guideId)}, ${Number(a.tripId)})`).join(', ')}`,
+    );
+  }
+
   // Explicit ids were inserted, so move the sequences past them.
   for (const table of ['Guide', 'Trip', 'Application']) {
     await prisma.$executeRawUnsafe(
       `SELECT setval(pg_get_serial_sequence('"${table}"', 'id'), (SELECT COALESCE(MAX(id), 1) FROM "${table}"))`,
     );
   }
-  console.log(`Seeded ${guides.length} guides, ${trips.length} trips, ${applications.length} applications.`);
+  console.log(
+    `Seeded ${guides.length + extra.guides.length} guides, ${trips.length + extra.trips.length} trips, ` +
+      `${applications.length + extra.applications.length} applications, ${extra.assignments.length} generated assignments.`,
+  );
 }
 
 main()
