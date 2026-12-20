@@ -33,7 +33,7 @@ import { badgeClass, daysUntil, formatDate, percent } from '@reisbegeleider/shar
             <span class="muted">{{ candidates().length }} kandidaten</span>
             <div class="td-step" role="group" aria-label="Aantal begeleiders nodig">
               <span class="muted">Nodig:</span>
-              <button class="btn g sm" aria-label="Eén begeleider minder nodig" [disabled]="saving() || t.guidesNeeded <= Math.max(1, t.guides.length)"
+              <button class="btn g sm" aria-label="Eén begeleider minder nodig" [disabled]="saving() || t.guidesNeeded <= 1 || t.guidesNeeded <= t.guides.length"
                 (click)="setNeeded(t.id, t.guidesNeeded - 1)">−</button>
               <b aria-live="polite">{{ t.guidesNeeded }}</b>
               <button class="btn g sm" aria-label="Eén begeleider meer nodig" [disabled]="saving() || t.guidesNeeded >= 20"
