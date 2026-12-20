@@ -62,3 +62,35 @@ export type GuideUpdate = Partial<
 
 export const APPLICATION_STATUSES = ['Nieuw', 'In behandeling', 'Goedgekeurd', 'Afgewezen'] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+
+/** GET /api/planning: data for the trips × guides planning grid. */
+export interface Planning {
+  trips: PlanningTrip[];
+  guides: { id: number; name: string; status: string }[];
+  applications: PlanningApplication[];
+}
+
+export interface PlanningTrip {
+  id: number;
+  name: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  status: string;
+  /** Guides selected for this trip. */
+  guideIds: number[];
+}
+
+export interface PlanningApplication {
+  id: number;
+  tripId: number;
+  guideId: number;
+  status: ApplicationStatus;
+}
+
+/** Response of PUT/DELETE /api/trips/:tripId/guides/:guideId. */
+export interface AssignmentResult {
+  tripId: number;
+  guideIds: number[];
+  application: { id: number; status: ApplicationStatus } | null;
+}
