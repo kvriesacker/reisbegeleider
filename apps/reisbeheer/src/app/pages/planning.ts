@@ -66,11 +66,17 @@ const overlaps = (a: PlanningTrip, b: PlanningTrip) =>
         </div>
         <div class="tools">
           <span class="muted">{{ trips().length }} reizen · {{ unstaffed() }} zonder begeleider · {{ guides().length }} begeleiders</span>
+          @if (hasFilters()) {
+            <button class="btn l sm" (click)="clearFilters()"><app-icon name="filter" />Filters wissen</button>
+          }
           <button class="btn g sm" (click)="fullscreen.set(!fullscreen())" [attr.aria-pressed]="fullscreen()">
             <app-icon [name]="fullscreen() ? 'shrink' : 'expand'" />{{ fullscreen() ? 'Sluiten' : 'Volledig scherm' }}
           </button>
         </div>
       </div>
+      @if (filterTrip(); as ft) {
+        <p class="pl-active" role="status">Enkel begeleiders voor <b>{{ ft.name }}</b> ({{ guides().length }})</p>
+      }
       <div class="leg row-leg pl-leg">
         <div><i style="background: var(--pri)"></i>Gekozen</div>
         <div><i style="border: 1px dashed var(--pri)"></i>Kandidaat: klik om te kiezen</div>
@@ -104,9 +110,15 @@ const overlaps = (a: PlanningTrip, b: PlanningTrip) =>
               <tr class="pl-sprow" aria-hidden="true"><td [style.height.px]="rowWindow().start * rowH"></td></tr>
             }
             @for (r of rows(); track r.trip.id) {
-              <tr [class.pl-has]="r.trip.guideIds.length">
+              <tr [class.pl-has]="r.trip.guideIds.length" [class.pl-sel]="tripFilter() === r.trip.id">
                 <th scope="row" class="pl-trip" [class.pl-need]="!r.trip.guideIds.length">
-                  <a [routerLink]="['/reizen', r.trip.id]" [title]="r.trip.name + ' · ' + r.trip.destination"><b>{{ r.trip.name }}</b></a>
+                  <div class="pl-tname">
+                    <b [title]="r.trip.name + ' · ' + r.trip.destination">{{ r.trip.name }}</b>
+                    <button class="pl-filter" [class.on]="tripFilter() === r.trip.id" [attr.aria-pressed]="tripFilter() === r.trip.id"
+                      [attr.aria-label]="(tripFilter() === r.trip.id ? 'Filter uitzetten voor ' : 'Toon enkel begeleiders voor ') + r.trip.name"
+                      [title]="tripFilter() === r.trip.id ? 'Filter uitzetten' : 'Toon enkel begeleiders voor deze reis'"
+                      (click)="toggleTripFilter(r.trip.id)"><app-icon name="filter" /></button>
+                  </div>
                   <div class="pl-meta">
                     <span [class]="badge(r.trip.status)">{{ r.trip.status }}</span>
                     <small>{{ fd(r.trip.startDate) }} – {{ fd(r.trip.endDate) }} · {{ r.trip.destination }}</small>
@@ -172,6 +184,8 @@ export class PlanningPage {
   protected readonly guideQuery = signal('');
   protected readonly upcoming = signal(true);
   protected readonly fullscreen = signal(false);
+  /** Trip whose guides (selected or applied, not rejected) are the only columns shown. */
+  protected readonly tripFilter = signal<number | null>(null);
   protected readonly busy = signal<string | null>(null);
   protected readonly toast = signal('');
   protected readonly fd = formatDate;
@@ -212,11 +226,38 @@ export class PlanningPage {
     return count;
   });
 
+  protected readonly filterTrip = computed(() => this.data()?.trips.find((t) => t.id === this.tripFilter()) ?? null);
+
+  /** Guides linked to the filtered trip: selected for it, or with an application that wasn't rejected. */
+  private readonly filterGuideIds = computed(() => {
+    const trip = this.filterTrip();
+    if (!trip) return null;
+    const ids = new Set(trip.guideIds);
+    for (const a of this.data()?.applications ?? []) if (a.tripId === trip.id && a.status !== 'Afgewezen') ids.add(a.guideId);
+    return ids;
+  });
+
+  protected readonly hasFilters = computed(
+    () => this.tripFilter() !== null || !!this.query().trim() || !!this.guideQuery().trim() || !this.upcoming(),
+  );
+
+  protected toggleTripFilter(id: number) {
+    this.tripFilter.update((cur) => (cur === id ? null : id));
+  }
+
+  protected clearFilters() {
+    this.tripFilter.set(null);
+    this.query.set('');
+    this.guideQuery.set('');
+    this.upcoming.set(true);
+  }
+
   protected readonly guides = computed(() => {
     const q = this.guideQuery().trim().toLowerCase();
     const count = this.assignedCount();
+    const only = this.filterGuideIds();
     return (this.data()?.guides ?? [])
-      .filter((g) => !q || g.name.toLowerCase().includes(q))
+      .filter((g) => (!only || only.has(g.id)) && (!q || g.name.toLowerCase().includes(q)))
       .map((g) => ({ ...g, count: count.get(g.id) ?? 0 }));
   });
 
