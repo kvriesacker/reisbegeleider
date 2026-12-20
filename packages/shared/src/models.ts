@@ -31,6 +31,8 @@ export interface Trip {
   endDate: string;
   participants: number;
   capacity: number;
+  /** How many guides the trip needs. */
+  guidesNeeded: number;
   status: string;
   guides: GuideSummary[];
 }
@@ -83,6 +85,7 @@ export interface PlanningTrip {
   startDate: string;
   endDate: string;
   status: string;
+  guidesNeeded: number;
   /** Guides selected for this trip. */
   guideIds: number[];
 }

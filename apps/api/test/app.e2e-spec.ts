@@ -62,6 +62,8 @@ describe('API (e2e)', () => {
     const res = await request(app.getHttpServer()).put('/api/trips/103/guides/4').expect(200);
     expect(res.body.guideIds).toContain(4);
     expect(res.body.application.status).toBe('Goedgekeurd');
+    // Trip 103 needs one guide, so the second candidate (guide 2) is refused.
+    await request(app.getHttpServer()).put('/api/trips/103/guides/2').expect(400);
     const del = await request(app.getHttpServer()).delete('/api/trips/103/guides/4').expect(200);
     expect(del.body.guideIds).not.toContain(4);
     expect(del.body.application.status).toBe('In behandeling');
@@ -71,5 +73,13 @@ describe('API (e2e)', () => {
     const res = await request(app.getHttpServer()).get('/api/trips/110').expect(200);
     const guide = res.body.guides.find((g: { id: number }) => g.id === 6);
     expect(guide.trips.map((t: { id: number }) => t.id)).toEqual(expect.arrayContaining([104, 110]));
+  });
+
+  it('PATCH /api/trips/:id sets guidesNeeded, not below the selected count', async () => {
+    await request(app.getHttpServer()).patch('/api/trips/110').send({ guidesNeeded: 1 }).expect(400); // has 2 guides
+    await request(app.getHttpServer()).patch('/api/trips/110').send({ guidesNeeded: 0 }).expect(400);
+    const res = await request(app.getHttpServer()).patch('/api/trips/110').send({ guidesNeeded: 3 }).expect(200);
+    expect(res.body.guidesNeeded).toBe(3);
+    await request(app.getHttpServer()).patch('/api/trips/110').send({ guidesNeeded: 2 }).expect(200);
   });
 });

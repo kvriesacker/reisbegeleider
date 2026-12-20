@@ -65,7 +65,7 @@ const overlaps = (a: PlanningTrip, b: PlanningTrip) =>
           </label>
         </div>
         <div class="tools">
-          <span class="muted">{{ trips().length }} reizen · {{ unstaffed() }} zonder begeleider · {{ guides().length }} begeleiders</span>
+          <span class="muted">{{ trips().length }} reizen · {{ unstaffed() }} onderbezet · {{ guides().length }} begeleiders</span>
           @if (hasFilters()) {
             <button class="btn l sm" (click)="clearFilters()"><app-icon name="filter" />Filters wissen</button>
           }
@@ -81,7 +81,8 @@ const overlaps = (a: PlanningTrip, b: PlanningTrip) =>
         <div><i style="background: var(--pri)"></i>Gekozen</div>
         <div><i style="border: 1px dashed var(--pri)"></i>Kandidaat: klik om te kiezen</div>
         <div><i style="background: var(--line)"></i>Geen kandidaat</div>
-        <div><i style="background: var(--okb); border: 1px solid var(--ok)"></i>Reis heeft een begeleider</div>
+        <div><i style="background: var(--okb); border: 1px solid var(--ok)"></i>Genoeg begeleiders</div>
+        <div><i style="background: var(--warnb); border: 1px solid var(--warn)"></i>Nog niet genoeg</div>
       </div>
       <div #wrap class="pl-wrap" role="region" aria-label="Planningsrooster" tabindex="0" (scroll)="onScroll()">
         <table class="pl">
@@ -110,10 +111,11 @@ const overlaps = (a: PlanningTrip, b: PlanningTrip) =>
               <tr class="pl-sprow" aria-hidden="true"><td [style.height.px]="rowWindow().start * rowH"></td></tr>
             }
             @for (r of rows(); track r.trip.id) {
-              <tr [class.pl-has]="r.trip.guideIds.length" [class.pl-sel]="tripFilter() === r.trip.id">
+              <tr [class.pl-has]="r.full" [class.pl-part]="!r.full && r.trip.guideIds.length" [class.pl-sel]="tripFilter() === r.trip.id">
                 <th scope="row" class="pl-trip" [class.pl-need]="!r.trip.guideIds.length">
                   <div class="pl-tname">
                     <b [title]="r.trip.name + ' · ' + r.trip.destination">{{ r.trip.name }}</b>
+                    <span class="pl-need-n" [class.ok]="r.full" [title]="r.trip.guideIds.length + ' van ' + r.trip.guidesNeeded + ' begeleiders gekozen'">{{ r.trip.guideIds.length }}/{{ r.trip.guidesNeeded }}</span>
                     <button class="pl-filter" [class.on]="tripFilter() === r.trip.id" [attr.aria-pressed]="tripFilter() === r.trip.id"
                       [attr.aria-label]="(tripFilter() === r.trip.id ? 'Filter uitzetten voor ' : 'Toon enkel begeleiders voor ') + r.trip.name"
                       [title]="tripFilter() === r.trip.id ? 'Filter uitzetten' : 'Toon enkel begeleiders voor deze reis'"
@@ -136,8 +138,8 @@ const overlaps = (a: PlanningTrip, b: PlanningTrip) =>
                           (click)="toggle(r.trip, c, false)">✓ Gekozen</button>
                       }
                       @case ('candidate') {
-                        <button class="pl-btn" aria-pressed="false" [disabled]="busy() === key(r.trip.id, c.guideId)"
-                          [title]="'Aanmelding: ' + c.status"
+                        <button class="pl-btn" aria-pressed="false" [disabled]="r.full || busy() === key(r.trip.id, c.guideId)"
+                          [title]="r.full ? 'Deze reis heeft al genoeg begeleiders' : 'Aanmelding: ' + c.status"
                           [attr.aria-label]="c.guideName + ' is kandidaat voor ' + r.trip.name + ' (' + c.status + '). Klik om te kiezen.'"
                           (click)="toggle(r.trip, c, true)">Kandidaat</button>
                       }
@@ -269,7 +271,7 @@ export class PlanningPage {
     );
   });
 
-  protected readonly unstaffed = computed(() => this.trips().filter((t) => !t.guideIds.length).length);
+  protected readonly unstaffed = computed(() => this.trips().filter((t) => t.guideIds.length < t.guidesNeeded).length);
 
   /** Guide columns in view: `start` columns are skipped before, `after` columns after. */
   protected readonly cols = computed(() => {
@@ -317,6 +319,7 @@ export class PlanningPage {
       .slice(start, end)
       .map((trip) => ({
         trip,
+        full: trip.guideIds.length >= trip.guidesNeeded,
         cells: guides.map((g): Cell => {
           const app = apps.get(this.key(trip.id, g.id));
           const kind: CellKind = trip.guideIds.includes(g.id)
