@@ -65,5 +65,8 @@ en `cp apps/api/.env.example apps/api/.env`.
 - Angular: standalone components, `ChangeDetectionStrategy.OnPush`, signals/`computed`, `httpResource` voor reads,
   `ApiService` voor writes. Globale stijlen per site in `apps/<site>/src/styles.css` (CSS-variabelen voor thema's).
   De twee sites hebben een eigen look; deel logica via `packages/shared`, niet de stijlen.
+- Beide sites zijn **PWA's** (Angular service worker, alleen in productiebuilds): `ngsw-config.json`, `public/manifest.webmanifest`
+  en `public/icons/` per site; registratie en update-afhandeling in `packages/shared/src/pwa.ts` (`providePwa()`).
+  GET `/api/**` gaat via een freshness-cache (netwerk eerst, cache bij offline of na 10s).
 - NestJS: controllers onder `apps/api/src/<domein>/`, Prisma via de globale `PrismaService`, alle routes onder `/api`.
   Gebruik `.js`-extensies in relatieve imports (ESM).

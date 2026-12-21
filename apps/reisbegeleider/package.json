@@ -16,9 +16,10 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@angular/service-worker": "^22.3.4",
+    "@reisbegeleider/shared": "*",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0",
-    "@reisbegeleider/shared": "*"
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
     "@angular/build": "^22.3.2",
